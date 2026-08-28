@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Reporte de Mantenimiento — CEDI</title>
+<style>
+  :root{
+    --bg: #F2F0EA;
+    --ink: #1B1B18;
+    --ink-soft: #5B5A53;
+    --line: #D8D5CB;
+    --card: #FFFFFF;
+    --accent: #C8341F;
+    --accent-ink: #FFFFFF;
+    --success: #2E7D46;
+    --success-bg: #E7F3EA;
+    --tag-rotate: -1.1deg;
+    --radius: 4px;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:var(--sans); }
+  body{ padding: 18px 14px 60px; min-height:100vh; }
+
+  .wrap{ max-width: 520px; margin: 0 auto; }
+
+  /* ---- Header tag ---- */
+  .tag{
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    transform: rotate(var(--tag-rotate));
+    box-shadow: 3px 4px 0 rgba(0,0,0,0.12);
+    margin-bottom: 26px;
+    position: relative;
+  }
+  .tag::after{
+    content: "";
+    position: absolute;
+    top: -6px; left: 22px;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+  .tag .eyebrow{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #C9C6BC;
+    margin: 0 0 4px;
+  }
+  .tag h1{
+    margin:0;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- Step ---- */
+  .step{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    margin-bottom: 14px;
+  }
+  .step-head{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .step-num{
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--accent-ink);
+    background: var(--accent);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .step-title{
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .step-sub{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin: -8px 0 12px 36px;
+  }
+
+  label.field-label{
+    display:block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  select, textarea, input[type=text]{
+    width:100%;
+    font-family: var(--sans);
+    font-size: 16px;
+    padding: 13px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--ink);
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select:focus, textarea:focus, input:focus{
+    outline: none;
+    border-color: var(--accent);
+  }
+  select{
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%235B5A53'><path d='M5.5 7.5l4.5 4.5 4.5-4.5' stroke='%235B5A53' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px;
+  }
+  textarea{ min-height: 90px; resize: vertical; line-height: 1.4; }
+
+  .readonly-row{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    background: #FAFAF7;
+    border: 1.5px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  .readonly-row .dot{ width:7px; height:7px; border-radius:50%; background: var(--success); display:inline-block; margin-right:8px; }
+
+  /* ---- Photo capture ---- */
+  .photo-group{ margin-bottom: 14px; }
+  .photo-group:last-child{ margin-bottom: 0; }
+  .photo-row{ display:flex; gap: 10px; }
+  .photo-row .photo-btn{ flex:1; }
+  .photo-btn.optional{ opacity: 0.7; }
+  .photo-btn.optional span{ font-size: 10px; line-height:1.3; }
+  .photo-btn{
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    gap: 6px;
+    width:100%;
+    aspect-ratio: 1 / 1;
+    border: 2px dashed var(--line);
+    border-radius: var(--radius);
+    background: #FAFAF7;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    padding: 10px;
+    text-align:center;
+    overflow:hidden;
+    position:relative;
+  }
+  .photo-btn svg{ width:26px; height:26px; opacity:0.55; }
+  .photo-btn.filled{
+    border-style: solid;
+    border-color: var(--success);
+    padding:0;
+  }
+  .photo-btn.filled img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .photo-btn.filled .retake{
+    position:absolute; bottom:0; left:0; right:0;
+    background: rgba(27,27,24,0.72);
+    color:#fff;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    padding: 5px 0;
+    text-align:center;
+  }
+  input[type=file]{ display:none; }
+  .photo-label{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px; display:block; }
+
+  /* ---- Submit ---- */
+  .submit-btn{
+    width:100%;
+    padding: 17px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    cursor:pointer;
+    margin-top: 6px;
+    box-shadow: 0 3px 0 #8f2415;
+    transition: transform 0.05s ease;
+  }
+  .submit-btn:active{ transform: translateY(2px); box-shadow: 0 1px 0 #8f2415; }
+  .submit-btn:disabled{ background:#B9B6AC; box-shadow:none; cursor:not-allowed; }
+
+  .hint{ font-size: 12px; color: var(--ink-soft); margin-top: 10px; text-align:center; }
+  .error{ color: var(--accent); font-size: 13px; margin-top: 8px; font-weight:600; }
+
+  /* ---- Confirmation ---- */
+  .confirm{ display:none; }
+  .confirm.show{ display:block; }
+  .confirm-card{
+    background: var(--success-bg);
+    border: 1.5px solid var(--success);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align:center;
+  }
+  .confirm-card .check{
+    width:48px; height:48px;
+    margin: 0 auto 14px;
+    border-radius:50%;
+    background: var(--success);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .confirm-card h2{ margin: 0 0 6px; font-size:18px; }
+  .confirm-card p{ margin:0; color: var(--ink-soft); font-size: 14px; }
+  .confirm-card .id{ font-family: var(--mono); font-size: 12px; margin-top:14px; color: var(--ink-soft); }
+  .new-btn{
+    margin-top: 18px;
+    width:100%;
+    padding: 14px;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    font-weight:700;
+    font-size: 14px;
+    cursor:pointer;
+  }
+
+  .form-body.hide{ display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="tag">
+    <p class="eyebrow">Mantenimiento de Edificios · KOF</p>
+    <h1>Reporte de Actividad</h1>
+  </div>
+
+  <form id="reportForm">
+  <div class="form-body" id="formBody">
+
+    <!-- Fecha automática -->
+    <div class="step">
+      <div class="step-head">
+        <span class="step-num">✓</span>
+        <span class="step-title">Fecha</span>
+      </div>
+      <div class="readonly-row">
+        <span><span class="dot"></span><span id="fechaDisplay">--</span></span>
+        <span style="color:var(--ink-soft); font-size:11px;">AUTOMÁTICA</span>
+      </div>
+    </div>
+
+    <!-- CEDI -->
+    <div class="step">
+      <div class="step-head">
+        <span class="step-num">1</span>
+        <span class="step-title">Centro de distribución</span>
+      </div>
+      <label class="field-label" for="cedi">CEDI</label>
+      <select id="cedi" required>
+        <option value="" disabled selected>Selecciona un CEDI</option>
+        <option>Mega</option>
+        <option>Villa Zaita</option>
+        <option>Colón</option>
+        <option>Chorrera</option>
+        <option>Aguadulce</option>
+        <option>Chitré</option>
+        <option>David</option>
+      </select>
+    </div>
+
+    <!-- Técnico -->
+    <div class="step">
+      <div class="step-head">
+        <span class="step-num">2</span>
+        <span class="step-title">Técnico</span>
+      </div>
+      <label class="field-label" for="tecnico">Nombre del técnico</label>
+      <input type="text" id="tecnico" placeholder="Nombre y apellido" required>
+    </div>
+
+    <!-- Título -->
+    <div class="step">
+      <div class="step-head">
+        <span class="step-num">3</span>
+        <span class="step-title">Título del trabajo</span>
+      </div>
+      <label class="field-label" for="titulo">Título corto</label>
+      <input type="text" id="titulo" placeholder="Ej: Reemplazo de balastro" required>
+    </div>
+
+    <!-- Descripción -->
+    <div class="step">
+      <div class="step-head">
+        <span class="step-num">4</span>
+        <span class="step-title">Descripción del trabajo</span>
+      </div>
+      <label class="field-label" for="descripcion">Breve descripción</label>
+      <textarea id="descripcion" placeholder="Ej: Reemplazo de balastro dañado en iluminación de andén 4" required></textarea>
+    </div>
+
+    <!-- Fotos -->
+    <div class="step">
+      <div class="step-head">
+        <span class="step-num">5</span>
+        <span class="step-title">Fotos</span>
+      </div>
+      <div class="step-sub">Toca cada recuadro · las 4 fotos son obligatorias</div>
+      <div class="photo-group">
+        <span class="photo-label">Antes</span>
+        <div class="photo-row" id="rowAntes">
+          <label class="photo-btn" id="btnAntes1" data-group="antes" data-idx="1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+            <span>Foto o galería</span>
+            <input type="file" id="fotoAntes1" accept="image/*">
+          </label>
+          <label class="photo-btn" id="btnAntes2" data-group="antes" data-idx="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+            <span>Foto o galería</span>
+            <input type="file" id="fotoAntes2" accept="image/*">
+          </label>
+        </div>
+      </div>
+      <div class="photo-group">
+        <span class="photo-label">Después</span>
+        <div class="photo-row" id="rowDespues">
+          <label class="photo-btn" id="btnDespues1" data-group="despues" data-idx="1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+            <span>Foto o galería</span>
+            <input type="file" id="fotoDespues1" accept="image/*">
+          </label>
+          <label class="photo-btn" id="btnDespues2" data-group="despues" data-idx="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+            <span>Foto o galería</span>
+            <input type="file" id="fotoDespues2" accept="image/*">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">Enviar reporte</button>
+    <div class="error" id="errorMsg"></div>
+    <p class="hint">Se guarda automáticamente en SharePoint al enviar</p>
+  </div>
+  </form>
+
+  <div class="confirm" id="confirmView">
+    <div class="confirm-card">
+      <div class="check">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h2>Reporte enviado</h2>
+      <p>El reporte quedó guardado en SharePoint.</p>
+      <div class="id" id="confirmId"></div>
+    </div>
+    <button class="new-btn" id="newReportBtn">+ Nuevo reporte</button>
+  </div>
+
+</div>
+
+<script>
+  // ======= CONFIGURACIÓN =======
+  // Pega aquí la URL del trigger "Cuando se recibe una solicitud HTTP" de Power Automate
+  const POWER_AUTOMATE_URL = "https://default7094d54238154c82b1d56917d0443c.f4.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/978a9158cfea4c1ba13fb6ef6709c52c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=UGaiOSvE8mvkGr-A0egqWErf5H85hoXlYUVYnri-BaI";
+  // ==============================
+
+  const form = document.getElementById('reportForm');
+  const fechaDisplay = document.getElementById('fechaDisplay');
+  const submitBtn = document.getElementById('submitBtn');
+  const errorMsg = document.getElementById('errorMsg');
+  const formBody = document.getElementById('formBody');
+  const confirmView = document.getElementById('confirmView');
+
+  // Fecha automática, formato legible
+  const now = new Date();
+  const fechaISO = now.toISOString().slice(0,10); // YYYY-MM-DD
+  const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  fechaDisplay.textContent = `${now.getDate()} de ${meses[now.getMonth()]} de ${now.getFullYear()}`;
+
+  const PHOTO_SLOTS = [
+    { btn:'btnAntes1', input:'fotoAntes1' },
+    { btn:'btnAntes2', input:'fotoAntes2' },
+    { btn:'btnDespues1', input:'fotoDespues1' },
+    { btn:'btnDespues2', input:'fotoDespues2' }
+  ];
+
+  function emptyIconHTML(){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg><span>Foto o galería</span>`;
+  }
+
+  // Comprime y redimensiona una imagen usando canvas antes de convertirla a base64.
+  // Reduce el lado mayor a MAX_DIM px y exporta como JPEG a CALIDAD, sin intervención del técnico.
+  const MAX_DIM = 1600;
+  const CALIDAD = 0.72;
+
+  function comprimirImagen(file){
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > MAX_DIM) {
+          height = Math.round(height * (MAX_DIM / width));
+          width = MAX_DIM;
+        } else if (height >= width && height > MAX_DIM) {
+          width = Math.round(width * (MAX_DIM / height));
+          height = MAX_DIM;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((blob) => {
+          if(!blob){ reject(new Error('No se pudo comprimir la imagen')); return; }
+          const reader = new FileReader();
+          reader.onload = () => resolve({ dataUrl: reader.result, blob });
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        }, 'image/jpeg', CALIDAD);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('No se pudo leer la imagen')); };
+      img.src = url;
+    });
+  }
+
+  const photoData = {}; // inputId -> { dataUrl, nombre, contentType }
+
+  function setupPhotoInput(btnId, inputId){
+    const btn = document.getElementById(btnId);
+    const input = document.getElementById(inputId);
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if(!file) return;
+      btn.innerHTML = `<span style="font-size:11px;">Comprimiendo...</span>`;
+      try{
+        const { dataUrl } = await comprimirImagen(file);
+        photoData[inputId] = { dataUrl, nombre: file.name.replace(/\.[^.]+$/, '') + '.jpg', contentType: 'image/jpeg' };
+        btn.classList.add('filled');
+        btn.innerHTML = `<img src="${dataUrl}" alt="foto"><div class="retake">Toca para repetir</div>`;
+        btn.appendChild(input); // conservar el input dentro del label
+      } catch(err){
+        errorMsg.textContent = 'No se pudo procesar la foto, intenta de nuevo.';
+        btn.innerHTML = emptyIconHTML();
+        btn.appendChild(input);
+      }
+    });
+  }
+  PHOTO_SLOTS.forEach(s => setupPhotoInput(s.btn, s.input));
+
+  
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg.textContent = '';
+
+    const cedi = document.getElementById('cedi').value;
+    const tecnico = document.getElementById('tecnico').value.trim();
+    // Limpia caracteres inválidos para nombres de archivo de SharePoint: / \ : * ? " < > |
+    const titulo = document.getElementById('titulo').value.trim().replace(/[\/\\:*?"<>|]/g, '-').replace(/\s+/g, ' ');
+    const descripcion = document.getElementById('descripcion').value.trim();
+    const antes = [photoData['fotoAntes1'], photoData['fotoAntes2']].filter(Boolean);
+    const despues = [photoData['fotoDespues1'], photoData['fotoDespues2']].filter(Boolean);
+
+    if(!cedi || !tecnico || !titulo || !descripcion || antes.length < 2 || despues.length < 2){
+      errorMsg.textContent = 'Completa todos los campos y las 4 fotos (2 antes, 2 después).';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Enviando...';
+
+    try{
+      const toPayload = (p) => ({ nombre: p.nombre, contentType: p.contentType, base64: p.dataUrl.split(',')[1] });
+
+      const payload = {
+        fecha: fechaISO,
+        cedi: cedi,
+        tecnico: tecnico,
+        titulo: titulo,
+        descripcion: descripcion,
+        fotoAntes: antes.map(toPayload),
+        fotoDespues: despues.map(toPayload)
+      };
+
+      if(POWER_AUTOMATE_URL === "PEGA_AQUI_LA_URL_DEL_FLUJO"){
+        throw new Error("Falta configurar la URL del flujo de Power Automate en el código.");
+      }
+
+      const resp = await fetch(POWER_AUTOMATE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if(!resp.ok){
+        throw new Error('El servidor respondió con error (' + resp.status + ')');
+      }
+
+      formBody.classList.add('hide');
+      confirmView.classList.add('show');
+      document.getElementById('confirmId').textContent = `${titulo} · ${cedi} · ${fechaISO} · ${tecnico}`;
+
+    } catch(err){
+      errorMsg.textContent = 'No se pudo enviar: ' + err.message + '. Verifica tu conexión e intenta de nuevo.';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Enviar reporte';
+    }
+  });
+
+  document.getElementById('newReportBtn').addEventListener('click', () => {
+    form.reset();
+    PHOTO_SLOTS.forEach(s => {
+      delete photoData[s.input];
+      const btn = document.getElementById(s.btn);
+      btn.classList.remove('filled');
+      btn.innerHTML = emptyIconHTML();
+      const newInput = document.createElement('input');
+      newInput.type = 'file'; newInput.id = s.input; newInput.accept = 'image/*';
+      btn.appendChild(newInput);
+      setupPhotoInput(s.btn, s.input);
+    });
+    confirmView.classList.remove('show');
+    formBody.classList.remove('hide');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Enviar reporte';
+  });
+</script>
+</body>
+</html>
